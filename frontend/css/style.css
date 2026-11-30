@@ -223,9 +223,11 @@ main {
   opacity: 0;
   transition: opacity 0.8s;
   color: #fff;
+  pointer-events: none;
 }
 .slide.on {
   opacity: 1;
+  pointer-events: auto;
 }
 .slide .t { text-shadow: 0 2px 14px #0007;
   max-width: 420px;
@@ -307,6 +309,12 @@ main {
   min-width: 120px;
   cursor: pointer;
   font-weight: 600;
+  color: var(--fg);
+  text-decoration: none;
+}
+.cat:visited,
+.cat:hover {
+  color: var(--fg);
 }
 .cat .c { overflow: hidden; background: var(--card);
   width: min(190px, 28vw);
