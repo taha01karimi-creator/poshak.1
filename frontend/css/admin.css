@@ -55,6 +55,12 @@
   border-color: #d3333355;
 }
 
+/* دکمهٔ ورود یک‌کلیکی به نسخهٔ نمایشی، زیر دکمهٔ ورود */
+.adm-demo {
+  margin-top: 8px;
+  background: var(--soft);
+}
+
 .adm-login {
   min-height: 100vh;
   display: grid;

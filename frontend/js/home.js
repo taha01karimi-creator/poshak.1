@@ -124,8 +124,9 @@
         if (step || dot) return;
 
         // کلیک روی خود پوستر، صفحهٔ بخش همان پوستر را باز می‌کند
+        // (اگر کاربر انگشتش را روی پوستر کشیده باشد، ناوبری انجام نمی‌شود)
         const link = e.target.closest("a[href]");
-        if (link) return;
+        if (link || this.swiped) return;
         const slide = e.target.closest(".slide");
         if (slide?.dataset.href) location.href = slide.dataset.href;
       });
@@ -133,6 +134,10 @@
       let startX = 0;
       this.root.addEventListener("touchstart", (e) => {
         startX = e.touches[0].clientX;
+        this.swiped = false;
+      });
+      this.root.addEventListener("touchmove", (e) => {
+        if (Math.abs(e.touches[0].clientX - startX) > 10) this.swiped = true;
       });
       this.root.addEventListener("touchend", (e) => {
         const diff = e.changedTouches[0].clientX - startX;

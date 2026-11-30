@@ -9,7 +9,13 @@
   const info = GENDERS[gender] || ALL_INFO;
   const flatMode = Boolean(query || type);
 
-  document.title = `${flatMode ? query || TYPE_LABELS[type] : `استایل ${info.label}`} | کدلاین`;
+  const pageTitle = () => {
+    if (query) return query;
+    if (type) return TYPE_LABELS[type];
+    return gender === "all" ? "همهٔ محصولات" : `استایل ${info.label}`;
+  };
+
+  document.title = `${pageTitle()} | کدلاین`;
 
   const SORTERS = {
     default: null,
@@ -40,7 +46,7 @@
   const sectionTitle = () => {
     if (query) return `نتایج «${query}»`;
     if (type) return gender === "all" ? TYPE_LABELS[type] : `${TYPE_LABELS[type]} ${info.label}`;
-    return `استایل ${info.label}`;
+    return gender === "all" ? "همهٔ محصولات" : `استایل ${info.label}`;
   };
 
   function baseList() {
@@ -110,19 +116,28 @@
     return `
       <div class="pills">
         ${items
-          .map(
-            ([key, label]) =>
-              `<a href="${hrefOf({ gender: key })}" class="${key === gender ? "on" : ""}">${label}</a>`,
-          )
+          .map(([key, label]) => {
+            const href = key === "all" && !type && !query ? "index.html" : hrefOf({ gender: key });
+            return `<a href="${href}" class="${key === gender ? "on" : ""}">${label}</a>`;
+          })
           .join("")}
+      </div>`;
+  }
+
+  function emptyHTML() {
+    return `
+      <div class="empty cat-empty">
+        <p>محصولی با این فیلتر پیدا نشد.</p>
+        <div class="cat-empty__links">
+          <a class="pb" href="category.html${gender === "all" ? "" : `?gender=${gender}`}">همهٔ محصولات${gender === "all" ? "" : ` ${info.label}`}</a>
+          <a class="cat-empty__shop" href="index.html">بازگشت به صفحهٔ اصلی</a>
+        </div>
       </div>`;
   }
 
   function gridHTML(list) {
     const cards = sorted(list).map(UI.productCard).join("");
-    if (!cards) {
-      return `<p class="empty" style="padding:40px 4%">محصولی با این فیلتر پیدا نشد.</p>`;
-    }
+    if (!cards) return emptyHTML();
     return `<div class="cat-grid"><div class="search-results__grid">${cards}</div></div>`;
   }
 
@@ -157,14 +172,12 @@
 
   function rowsHTML(list) {
     const rows = SECTIONS.map(({ type: t, title }) => {
-      const label = t === "cold" || t === "warm" ? title : `${title} ${info.label}`;
+      const label =
+        t === "cold" || t === "warm" || gender === "all" ? title : `${title} ${info.label}`;
       return UI.railSection(label, productsOfType(list, t));
     }).filter(Boolean);
 
-    return (
-      rows.join("") ||
-      `<p class="empty" style="padding:40px 4%">محصولی با این فیلتر پیدا نشد.</p>`
-    );
+    return rows.join("") || emptyHTML();
   }
 
   function renderRails() {
@@ -177,7 +190,7 @@
     app.innerHTML = `
       <div class="cat-hero" style="background-image:linear-gradient(to left,#000000b8 5%,#0000004d 50%,#0000001a 95%),url('${info.image}');background-size:cover;background-position:center">
         <div>
-          <h1>استایل ${info.label}</h1>
+          <h1>${sectionTitle()}</h1>
           <p>${formatNumber(total)} کالا در ${formatNumber(rowTitles.length)} دسته‌ی ${rowTitles.join("، ")}</p>
         </div>
       </div>

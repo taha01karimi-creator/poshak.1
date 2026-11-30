@@ -363,7 +363,8 @@
           
           ${
             DEMO_ENABLED
-              ? `<p class="muted">نسخهٔ نمایشی (بدون سرور) هیچ رمزی ندارد و فقط داده‌های همین مرورگر را نشان می‌دهد.</p>`
+              ? `<button class="btn-sm full adm-demo" data-act="demoLogin">ورود بدون رمز به نسخهٔ نمایشی</button>
+                 <p class="muted">نسخهٔ نمایشی (بدون سرور) هیچ رمزی ندارد و فقط داده‌های همین مرورگر را نشان می‌دهد.</p>`
               : ""
           }
           <p class="muted">ورود با حساب دیتابیس روی سرور انجام می‌شود.</p>
@@ -388,7 +389,8 @@
     }
 
     let result = null;
-    if (!demoMode) {
+    // روی میزبانی استاتیک هیچ API ای نیست؛ بدون درخواست بی‌فایده مستقیم وارد حالت نمایشی می‌شویم
+    if (!demoMode && !STATIC_HOST) {
       try {
         result = await apiRequest("/auth/login", {
           method: "POST",
@@ -921,6 +923,16 @@
 
   const actions = {
     login: doLogin,
+
+    // ورود یک‌کلیکی به نسخهٔ نمایشی؛ روی هاست استاتیک هیچ رمزی وجود ندارد
+    demoLogin() {
+      const user = $("#user");
+      const pass = $("#pass");
+      if (user) user.value = "demo";
+      if (pass) pass.value = "demo";
+      doLogin();
+    },
+
     logout,
     closeModal,
 

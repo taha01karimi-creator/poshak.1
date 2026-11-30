@@ -2005,6 +2005,29 @@ a {
 .cat-grid {
   padding: 18px 4% 34px;
 }
+.cat-empty {
+  padding: 44px 6% 54px;
+  text-align: center;
+}
+.cat-empty p {
+  font-size: 15px;
+  margin: 0 0 16px;
+}
+.cat-empty__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+}
+.cat-empty__links .pb {
+  width: auto;
+  padding: 10px 22px;
+}
+.cat-empty__shop {
+  font-size: 13px;
+  color: var(--mut);
+}
 .cat-grid .card {
   width: auto;
   min-width: 0;

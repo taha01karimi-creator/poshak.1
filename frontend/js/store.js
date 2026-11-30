@@ -10,6 +10,10 @@ const Store = (() => {
     /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ||
     location.protocol === "file:";
 
+  // روی میزبانی استاتیک هیچ API ای وجود ندارد؛ درخواست به آن فقط خطای کنسول و
+  // تأخیر ساختگی اضافه می‌کند، پس سفارش نمایشی مستقیم ثبت می‌شود.
+  const NO_API = typeof STATIC_HOSTING !== "undefined" && STATIC_HOSTING;
+
   const read = (key, fallback) => {
     try {
       return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -165,6 +169,7 @@ const Store = (() => {
     async placeOrder() {
       const entries = cartEntries();
       if (!entries.length) return { ok: false, error: "سبد خرید خالی است" };
+      if (NO_API) return completeDemoOrder(entries);
 
       const items = entries.map((e) => ({
         product_id: e.product.id,
@@ -211,6 +216,7 @@ const Store = (() => {
       if (phone) params.set("phone", String(phone).trim());
 
       const demoLookup = () => {
+        // روی میزبانی استاتیک، جستجو فقط بین سفارش‌های همین مرورگر انجام می‌شود
         const wantedPhone = String(phone || "").trim();
         let list = readDemoOrders();
         try {
@@ -229,6 +235,8 @@ const Store = (() => {
           ? { ok: true, order, demo: true }
           : { ok: false, error: "سفارشی با این کد یافت نشد" };
       };
+
+      if (NO_API) return demoLookup();
 
       try {
         const response = await fetch(`${API_BASE}/orders/track?${params}`);
