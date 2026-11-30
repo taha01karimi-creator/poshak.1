@@ -68,9 +68,19 @@ const UI = (() => {
   const tabsBarHTML = (active, hrefFor = tabHrefDefault) =>
     `<span class="tabset" id="tabset">${tabsHTML(active, hrefFor)}</span>`;
 
+  // هر لینک زیرِ هدر مستقیم به صفحهٔ همان بخش می‌رود (پفحهٔ جدید، فقط محصولات همان بخش)
+  const GENDER_WORDS = { "زنانه": "women", "مردانه": "men", "بچگانه": "kids" };
+
+  const subHref = (word, active) => {
+    const genderKey = GENDER_WORDS[word];
+    if (genderKey) return `category.html?gender=${genderKey}`;
+    const scope = active && active !== "all" ? `gender=${active}&` : "";
+    return `category.html?${scope}q=${encodeURIComponent(word)}`;
+  };
+
   const subHTML = (active) =>
     (SUB_LINKS[active] || SUB_LINKS.all)
-      .map((word) => `<a data-action="search" data-query="${escapeHTML(word)}">${escapeHTML(word)}</a>`)
+      .map((word) => `<a href="${subHref(word, active)}">${escapeHTML(word)}</a>`)
       .join("");
 
   const headerHTML = (active, hrefFor = tabHrefDefault) => `

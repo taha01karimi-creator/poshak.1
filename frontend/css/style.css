@@ -2002,6 +2002,29 @@ a {
   gap: 12px;
 }
 
+.cat-grid {
+  padding: 18px 4% 34px;
+}
+.cat-grid .card {
+  width: auto;
+  min-width: 0;
+}
+.card.picked {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+.pick-badge {
+  display: block;
+  margin: 6px 0 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+}
+
 @media (max-width: 800px) {
   .search-toggle {
     display: grid;

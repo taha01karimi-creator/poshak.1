@@ -1,36 +1,48 @@
 
 
 (() => {
+  // هر پوستر به صفحهٔ بخش خودش می‌رود؛ محصول خودِ پوستر هم با pick در همان بخش نشان داده می‌شود
   const SLIDES = [
     {
       tag: "Leather Style",
       title: "انواع محصولات چرمی زنانه و مردانه",
       img: "images/hero/leather.jpg",
       tint: "#241a12",
-      link: "category.html?gender=men",
+      gender: "men",
+      type: "cold",
+      pick: 25,
     },
     {
       tag: "Fall Style",
       title: "کلکسیون پاییزه با تخفیف ویژه",
       img: "images/hero/fall.jpg",
       tint: "#3f251e",
-      link: "category.html?gender=women",
+      gender: "women",
+      type: "cold",
+      pick: 14,
     },
     {
       tag: "Sport & Travel",
       title: "ورزش و سفر با بهترین برندها",
       img: "images/hero/sport.jpg",
       tint: "#223849",
-      link: "category.html?gender=men",
+      gender: "men",
+      type: "shoe",
+      pick: 1,
     },
     {
       tag: "Kids Style",
       title: "مد بچگانه، شاد و رنگی",
       img: "images/hero/kids.jpg",
       tint: "#6b4a24",
-      link: "category.html?gender=kids",
+      gender: "kids",
+      type: "top",
+      pick: 18,
     },
-  ];
+  ].map((slide) => ({
+    ...slide,
+    link: `category.html?gender=${slide.gender}&type=${slide.type}&pick=${slide.pick}`,
+  }));
 
   const CATEGORY_CIRCLES = [
     { label: "کفش", img: "images/products/shoe.jpg", query: "کفش" },
@@ -38,7 +50,10 @@
     { label: "شلوار", img: "images/categories/pants.jpg", query: "شلوار" },
     { label: "بافت", img: "images/categories/knit.jpg", query: "بافت" },
     { label: "کاپشن", img: "images/categories/jacket.jpg", query: "کاپشن" },
-  ];
+  ].map((item) => ({
+    ...item,
+    href: `category.html?q=${encodeURIComponent(item.query)}`,
+  }));
 
   const BRAND_TILES = [
     ["ویلدا", "#3f6a58", "images/brands/columbia.jpg"],
@@ -50,14 +65,20 @@
   ];
 
   const BRAND_TABS = ["آرتینا", "ملورا", "بارانا"];
-  const VALID_TABS = ["all", "women", "men", "kids"];
+
+  // تب‌های زنانه/مردانه/بچگانه به صفحهٔ دستهٔ همان استایل می‌روند
   const TAB_HREF = (key) =>
-    key === "all" ? "index.html" : `index.html?tab=${key}`;
+    key === "all" ? "index.html" : `category.html?gender=${key}`;
 
   const app = $("#app");
-  let currentTab = VALID_TABS.includes(getParam("tab"))
-    ? getParam("tab")
-    : "all";
+  const currentTab = "all";
+
+  // لینک‌های قدیمی index.html?tab=... به صفحهٔ همان دسته هدایت می‌شوند
+  const legacyTab = getParam("tab");
+  if (["women", "men", "kids"].includes(legacyTab)) {
+    location.replace(`category.html?gender=${legacyTab}`);
+    return;
+  }
   let currentBrand = BRAND_TABS[0];
   let slider = null;
   let shownIds = new Set();
@@ -100,6 +121,13 @@
         const dot = e.target.closest("[data-goto]");
         if (step) this.show(this.index + +step.dataset.step);
         if (dot) this.show(+dot.dataset.goto);
+        if (step || dot) return;
+
+        // کلیک روی خود پوستر، صفحهٔ بخش همان پوستر را باز می‌کند
+        const link = e.target.closest("a[href]");
+        if (link) return;
+        const slide = e.target.closest(".slide");
+        if (slide?.dataset.href) location.href = slide.dataset.href;
       });
 
       let startX = 0;
@@ -119,7 +147,7 @@
     <div class="hero" id="hero">
       ${SLIDES.map(
         (s, i) => `
-        <div class="slide ${i === 0 ? "on" : ""}"
+        <div class="slide ${i === 0 ? "on" : ""}" data-href="${s.link}"
              style="background-image:linear-gradient(to left,${s.tint}f2 6%,${s.tint}9c 42%,${s.tint}00 80%),url('${s.img}');background-size:cover;background-position:center">
           <div class="t">
             <div class="tag">${s.tag}</div>
@@ -137,9 +165,9 @@
     <div class="cats">
       ${CATEGORY_CIRCLES.map(
         (c) => `
-        <div class="cat" data-action="search" data-query="${c.query}">
+        <a class="cat" href="${c.href}">
           <div class="c"><img src="${c.img}" alt="${c.label}" loading="lazy"></div>${c.label}
-        </div>`,
+        </a>`,
       ).join("")}
     </div>`;
 
@@ -148,10 +176,10 @@
     <div class="brands">
       ${BRAND_TILES.map(
         ([name, color, img]) => `
-        <div class="brand" data-action="search" data-query="${name}"
+        <a class="brand" href="category.html?q=${encodeURIComponent(name)}"
              style="background-image:linear-gradient(to top,${color}e6 4%,${color}55 45%,${color}00 85%),url('${img}');background-size:cover;background-position:center">
           <span>${name}</span>
-        </div>`,
+        </a>`,
       ).join("")}
     </div>`;
 
@@ -246,30 +274,6 @@
     slider = new HeroSlider($("#hero"));
   }
 
-  function changeTab(tab) {
-    if (!VALID_TABS.includes(tab)) return;
-    currentTab = tab;
-    currentBrand = BRAND_TABS[0];
-    render();
-    UI.setActiveTab(tab, TAB_HREF);
-
-    try {
-      history.replaceState(
-        null,
-        "",
-        tab === "all" ? "index.html" : `?tab=${tab}`,
-      );
-    } catch (error) {}
-
-    const catalog = $("#catalog");
-    if (catalog) {
-      window.scrollTo({
-        top: Math.max(0, catalog.getBoundingClientRect().top + window.scrollY - 80),
-        behavior: "smooth",
-      });
-    }
-  }
-
   
 
   function tickCountdown() {
@@ -297,7 +301,7 @@
 
   async function start() {
     await loadCatalog();
-    UI.mount({ active: currentTab, onTabChange: changeTab, tabHref: TAB_HREF });
+    UI.mount({ active: currentTab, tabHref: TAB_HREF });
     render();
     setInterval(tickCountdown, 1000);
   }
